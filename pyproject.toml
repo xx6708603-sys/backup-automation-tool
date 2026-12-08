@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "backup-automation-tool"
+version = "0.1.0"
+description = "Incremental backup automation with SHA-256 manifests, integrity verification, retention planning, and restore drills."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+backup-automation = "backup_automation.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

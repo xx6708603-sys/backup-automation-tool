@@ -1,0 +1,52 @@
+backup-automation-tool
+
+What it is:
+A zero-dependency Python 3.11+ incremental backup automation tool (MIT license).
+It backs up a local source directory into a local backup store, copying only
+files whose SHA-256 hash changed since the previous backup.
+
+Core features:
+- Incremental backup: every run hashes all source files with SHA-256, compares
+  them against the previous manifest, and copies only added or changed files.
+  Each backup writes a manifest.json describing the full snapshot (relative
+  path, SHA-256, size per file), so any snapshot can be restored by resolving
+  each file through the chain of earlier backups.
+- Dry-run backup preview: shows added, changed, removed, and unchanged files
+  without writing anything.
+- Integrity verification: re-hashes every file in a backup manifest and
+  reports corrupted files (hash mismatch) and missing files separately.
+- Restore and restore drills: restores a snapshot to a target directory and
+  verifies each restored file; a drill restores into a scratch directory and
+  produces a structured report (restored count, verified count, success flag).
+- Retention policy: keep the newest backup of each of the most recent N days
+  and M ISO weeks, always keep the newest backup overall. Planning is dry-run
+  by default; applying first materializes kept backups so they remain fully
+  restorable after older backups are deleted.
+- Structured logging: backups, retention runs, and drills append JSON lines
+  to backup_log.jsonl in the backup store.
+
+Install and run:
+- Requires Python 3.11 or newer; no third-party dependencies.
+- Run from source: PYTHONPATH=src python3 -m backup_automation backup --source ./office-files --dest ./backup-store
+- Or install: pip install .  then use the backup-automation command.
+- Subcommands: backup, list, verify, restore, drill, retention, log.
+- Demo: PYTHONPATH=src python3 examples/demo.py
+- Tests: PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+Typical scenarios:
+- Daily incremental backup of office shared drives and workstation folders.
+- Small-team operations backups with automatic post-backup hash verification.
+- Scheduled restore drills that produce evidence a backup can be restored.
+- Backup storage governance with daily/weekly retention plans.
+
+Limitations:
+- No compression or encryption; files are stored as-is.
+- Empty directories, symlinks, permissions, and timestamps are not preserved;
+  symlinks are skipped.
+- Local directory to local directory only; no direct cloud or object-storage
+  integration (place the backup store on a NAS or synced folder for offsite).
+- Deleting backup folders manually can break the incremental chain; use the
+  retention command, which materializes kept backups before deleting.
+- Sequential single-machine execution; no parallel hashing or copying.
+- No consistency snapshots for live databases; back up a database export
+  instead of live database files.
